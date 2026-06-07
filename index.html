@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AERO // Sports Timer & Stopwatch</title>
+  <meta name="description" content="A premium, high-precision sports stopwatch and interval workout timer for training, HIIT, boxing, and Tabata.">
+  <!-- Google Fonts: Orbitron for digital readouts, Inter for UI text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-accent">//</span>
+        <h1>AERO<span class="logo-sub">TIMER</span></h1>
+      </div>
+      <!-- Tab Navigation -->
+      <nav class="tab-navigation" aria-label="Timer mode selection">
+        <button id="tab-stopwatch" class="tab-btn active" aria-selected="true" role="tab" aria-controls="panel-stopwatch">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="18" height="18">
+            <path d="M12 20c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-18C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1-11h-2v6h5v-2h-3V9z"/>
+          </svg>
+          STOPWATCH
+        </button>
+        <button id="tab-interval" class="tab-btn" aria-selected="false" role="tab" aria-controls="panel-interval">
+          <svg class="tab-icon" viewBox="0 0 24 24" width="18" height="18">
+            <path d="M13 3h-2v10h2V3zm4.78 1.42l-1.42 1.42C18.27 7.7 19 9.77 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.23.73-4.3 2.64-6.16L6.22 4.42C3.65 6.74 2 10.18 2 14c0 5.52 4.48 10 10 10s10-4.48 10-10c0-3.82-1.65-7.26-4.22-9.58z"/>
+          </svg>
+          INTERVAL TIMER
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      
+      <!-- STOPWATCH PANEL -->
+      <section id="panel-stopwatch" class="tab-panel active" role="tabpanel" aria-labelledby="tab-stopwatch">
+        <div class="panel-grid">
+          
+          <!-- Large Timer Viewport -->
+          <div class="timer-card display-card glass-panel">
+            <div class="circular-display stopwatch-theme">
+              <svg class="progress-ring" viewBox="0 0 200 200">
+                <circle class="ring-bg" cx="100" cy="100" r="90" />
+                <circle id="stopwatch-progress" class="ring-indicator" cx="100" cy="100" r="90" />
+              </svg>
+              <div class="time-readout-container">
+                <div id="sw-time" class="time-readout" aria-live="off">00:00<span class="ms-part">.00</span></div>
+                <div id="sw-lap-current" class="sub-readout">LAP 1 — 00:00.00</div>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="control-row">
+              <button id="sw-btn-lap" class="btn btn-secondary" disabled aria-label="Record lap time">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z"/>
+                </svg>
+                <span>LAP</span>
+              </button>
+              
+              <button id="sw-btn-start" class="btn btn-primary btn-start" aria-label="Start stopwatch">
+                <svg class="icon-play" viewBox="0 0 24 24" width="24" height="24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                <svg class="icon-pause hidden" viewBox="0 0 24 24" width="24" height="24">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                </svg>
+                <span class="btn-text">START</span>
+              </button>
+              
+              <button id="sw-btn-reset" class="btn btn-secondary" disabled aria-label="Reset stopwatch">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+                </svg>
+                <span>RESET</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Laps / Split Times Sidebar -->
+          <div class="sidebar-card glass-panel flex-column">
+            <div class="sidebar-header">
+              <h2>LAPS & SPLITS</h2>
+              <button id="sw-btn-clear-laps" class="btn-text-only" disabled>Clear All</button>
+            </div>
+            
+            <div class="table-container scrollable">
+              <table id="laps-table" aria-live="polite">
+                <thead>
+                  <tr>
+                    <th>LAP</th>
+                    <th>LAP TIME</th>
+                    <th>SPLIT TIME</th>
+                  </tr>
+                </thead>
+                <tbody id="laps-list">
+                  <tr class="empty-row-placeholder">
+                    <td colspan="3">No laps recorded yet. Press START, then LAP.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Stats overlay -->
+            <div class="lap-summary-stats hidden" id="sw-lap-stats">
+              <div class="stat-box">
+                <span class="stat-label">FASTEST (LAP <span id="fastest-lap-num">-</span>)</span>
+                <span id="fastest-lap-val" class="stat-val text-success">00:00.00</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">SLOWEST (LAP <span id="slowest-lap-num">-</span>)</span>
+                <span id="slowest-lap-val" class="stat-val text-danger">00:00.00</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+      
+      <!-- INTERVAL TIMER PANEL -->
+      <section id="panel-interval" class="tab-panel" role="tabpanel" aria-labelledby="tab-interval">
+        <div class="panel-grid">
+          
+          <!-- Active Workout Dashboard -->
+          <div class="timer-card display-card glass-panel" id="interval-workout-screen">
+            <div class="workout-status-bar">
+              <div class="round-badge">
+                <span class="badge-label">ROUND</span>
+                <span id="int-round-count" class="badge-val">0 / 0</span>
+              </div>
+              <div class="total-remaining-badge">
+                <span class="badge-label">TOTAL TIME</span>
+                <span id="int-total-remaining" class="badge-val">--:--</span>
+              </div>
+            </div>
+
+            <!-- Phase display context color changes via JS (class: prepare, work, rest, cooldown) -->
+            <div class="circular-display prepare" id="interval-color-ring">
+              <svg class="progress-ring" viewBox="0 0 200 200">
+                <circle class="ring-bg" cx="100" cy="100" r="90" />
+                <circle id="interval-progress" class="ring-indicator" cx="100" cy="100" r="90" />
+              </svg>
+              <div class="time-readout-container">
+                <div id="int-phase-name" class="phase-title">PREPARE</div>
+                <div id="int-time" class="time-readout" aria-live="assertive">00:00</div>
+                <div id="int-next-phase" class="sub-readout">Next: Work (00:30)</div>
+              </div>
+            </div>
+
+            <!-- Playback Controls -->
+            <div class="control-row">
+              <button id="int-btn-prev" class="btn btn-secondary btn-icon-only" aria-label="Previous phase">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                </svg>
+              </button>
+
+              <button id="int-btn-start" class="btn btn-primary btn-start" aria-label="Start workout">
+                <svg class="icon-play" viewBox="0 0 24 24" width="24" height="24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                <svg class="icon-pause hidden" viewBox="0 0 24 24" width="24" height="24">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                </svg>
+                <span class="btn-text">START</span>
+              </button>
+
+              <button id="int-btn-reset" class="btn btn-secondary btn-icon-only" aria-label="Reset workout">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+                </svg>
+              </button>
+
+              <button id="int-btn-next" class="btn btn-secondary btn-icon-only" aria-label="Skip to next phase">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interval Settings & Configurator Sidebar -->
+          <div class="sidebar-card glass-panel flex-column">
+            <h2>WORKOUT CONFIG</h2>
+            
+            <div class="settings-scrollable scrollable">
+              
+              <!-- Quick Presets -->
+              <div class="settings-group">
+                <label for="preset-select" class="settings-title">PRESETS</label>
+                <div class="preset-selector-row">
+                  <select id="preset-select" aria-label="Select preset workout template">
+                    <option value="tabata">Tabata (20s / 10s x 8)</option>
+                    <option value="boxing">Boxing Round (3m / 1m x 3)</option>
+                    <option value="hiit" selected>HIIT Classic (40s / 20s x 10)</option>
+                    <option value="custom">Custom Configuration</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Custom Parameters -->
+              <div class="settings-grid">
+                
+                <!-- Warmup -->
+                <div class="settings-item">
+                  <div class="label-with-val">
+                    <label for="cfg-warmup">WARMUP</label>
+                    <span id="val-warmup" class="val-bubble">10s</span>
+                  </div>
+                  <input type="range" id="cfg-warmup" min="0" max="120" step="5" value="10" aria-valuemin="0" aria-valuemax="120" aria-valuenow="10">
+                </div>
+
+                <!-- Work Interval -->
+                <div class="settings-item">
+                  <div class="label-with-val">
+                    <label for="cfg-work">WORK</label>
+                    <span id="val-work" class="val-bubble">40s</span>
+                  </div>
+                  <input type="range" id="cfg-work" min="5" max="600" step="5" value="40" aria-valuemin="5" aria-valuemax="600" aria-valuenow="40">
+                </div>
+
+                <!-- Rest Interval -->
+                <div class="settings-item">
+                  <div class="label-with-val">
+                    <label for="cfg-rest">REST</label>
+                    <span id="val-rest" class="val-bubble">20s</span>
+                  </div>
+                  <input type="range" id="cfg-rest" min="0" max="300" step="5" value="20" aria-valuemin="0" aria-valuemax="300" aria-valuenow="20">
+                </div>
+
+                <!-- Rounds -->
+                <div class="settings-item">
+                  <div class="label-with-val">
+                    <label for="cfg-rounds">ROUNDS</label>
+                    <span id="val-rounds" class="val-bubble">10</span>
+                  </div>
+                  <input type="range" id="cfg-rounds" min="1" max="50" step="1" value="10" aria-valuemin="1" aria-valuemax="50" aria-valuenow="10">
+                </div>
+
+                <!-- Cooldown -->
+                <div class="settings-item">
+                  <div class="label-with-val">
+                    <label for="cfg-cooldown">COOLDOWN</label>
+                    <span id="val-cooldown" class="val-bubble">15s</span>
+                  </div>
+                  <input type="range" id="cfg-cooldown" min="0" max="300" step="5" value="15" aria-valuemin="0" aria-valuemax="300" aria-valuenow="15">
+                </div>
+              </div>
+
+              <!-- Audio & Custom Save Options -->
+              <div class="settings-group border-top">
+                <span class="settings-title">ALERTS & OPTIONS</span>
+                
+                <div class="toggle-row">
+                  <label for="opt-sound" class="toggle-label">
+                    <span>Sound Effects (Beeps)</span>
+                    <small>Fires beeps during final 3s and phase changes</small>
+                  </label>
+                  <input type="checkbox" id="opt-sound" checked class="toggle-input">
+                </div>
+
+                <div class="toggle-row">
+                  <label for="opt-voice" class="toggle-label">
+                    <span>Voice Announcements</span>
+                    <small>Speaks phases ("Work!", "Rest!") using Speech Synthesis</small>
+                  </label>
+                  <input type="checkbox" id="opt-voice" class="toggle-input">
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Footer Save/Apply Button -->
+            <button id="int-btn-apply" class="btn btn-secondary w-100" style="margin-top: auto;">
+              <svg viewBox="0 0 24 24" width="16" height="16">
+                <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
+              </svg>
+              APPLY SETTINGS
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+    
+    <!-- Footer credits -->
+    <footer class="app-footer">
+      <p>AERO TIMER &copy; 2026. Made with pure CSS &amp; vanilla JS.</p>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
